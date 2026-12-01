@@ -111,6 +111,7 @@ Tell the user:
 
 ## Edge cases
 
+- **Windows:** `lsof` does not exist. Find a listener with `netstat -ano | grep ":4001 .*LISTENING"` and stop it with `taskkill //PID <pid> //F`. If `ruby -v` or `bundle -v` fails, stop and tell the user that the preview needs Ruby and Bundler (RubyInstaller with the DevKit). Do not install it unasked.
 - **bundler not installed:**
 
   ```bash

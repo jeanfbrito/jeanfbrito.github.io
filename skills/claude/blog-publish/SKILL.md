@@ -69,8 +69,14 @@ mv "$BLOG_REPO/_drafts/YYYY-MM-DD-<slug>.md" \
 
 ```bash
 cd "$BLOG_REPO" && git add "_posts/YYYY-MM-DD-<slug>.md"
+# the post's own images and media: every /assets/... path the post references
+grep -oE '/assets/[^)" ]+' "_posts/YYYY-MM-DD-<slug>.md" | sed 's|^/||' | sort -u | xargs -r git add --
 git commit -m "Publish: <title from front matter>"
 ```
+
+A post with images keeps them under `assets/img/<topic>/`. If they stay uncommitted, the live post shows
+broken images. Stage each asset the post references, list them with the post in the confirmation, and after
+the commit run `git status --short` to confirm that no referenced file is left untracked.
 
 Extract the title from the file's front matter for the commit message. Keep it under 60 chars.
 

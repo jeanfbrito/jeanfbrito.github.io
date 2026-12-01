@@ -138,6 +138,10 @@ time silently hides the post. Run this and paste its output verbatim into `date:
 TZ=America/Sao_Paulo date '+%Y-%m-%d %H:%M:%S %z'
 ```
 
+On Windows Git Bash this command prints `+0000` (the shell does not know the zone name). If the offset is
+not `-0300`, and the machine's own clock is on São Paulo time, use plain `date '+%Y-%m-%d %H:%M:%S %z'` and
+check that it prints `-0300`.
+
 Use the same output's date part for the filename prefix. Do not round to a nice hour, do not
 reuse a time from earlier in the session, and do not infer the time from anything but this
 command.
@@ -333,6 +337,7 @@ mv "$BLOG_REPO/_drafts/YYYY-MM-DD-<slug>.md" \
 
 ## Edge cases
 
+- **No Ruby or Bundler on this machine** (`ruby -v` or `bundle -v` fails, for example on Windows): do not install anything and do not start the preview. Run the static checks instead: every `/assets/...` path in the draft exists, no `{{` or `{%` outside a raw block, the `date:` is not in the future, and the front matter has all its keys. Say in the report that the page was not rendered, so the mermaid blocks and tables are unchecked.
 - **Session has nothing publishable** (privacy-blocked, trivial fix, single-file rename): tell the user, don't write a thin post.
 - **Multiple distinct topics in one session**: offer to write them as separate drafts.
 - **User already has a draft for this topic** (`ls _drafts/` matches similar slug): show it, ask if appending or replacing.
