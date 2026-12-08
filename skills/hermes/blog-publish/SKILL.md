@@ -78,12 +78,28 @@ Extract the title from the file's front matter for the commit message. Keep it u
 git push
 ```
 
+### 5b. Wait for the deploy
+
+Do not give the live URL before the deploy is done. A browser that opens the URL during the deploy gets the GitHub
+404 page. The CDN and the Chirpy service worker can keep that 404, so the user sees it after the post is live.
+
+```bash
+SHA=$(git rev-parse HEAD)
+RUN=$(gh run list --commit "$SHA" --limit 1 --json databaseId -q '.[0].databaseId')
+timeout 600 gh run watch "$RUN" --exit-status >/dev/null && echo "deploy ok" || echo "DEPLOY NOT OK: run $RUN"
+curl -s -o /dev/null -w "%{http_code} %{size_download}\n" "https://jeanfbrito.github.io/posts/<slug>/?v=$SHA"
+```
+
+If `gh run list` gives no run, wait 10 s and try again (the run can start a few seconds after the push). Continue only
+when the run passes and the page gives `200` with more than about 5000 bytes. If the run fails, stop and report the
+failed step (`gh run view "$RUN" --log-failed`).
+
 ### 6. Report back
 
 Tell the user:
 - Commit hash and message
-- Live URL: `https://jeanfbrito.github.io/YYYY/MM/DD/<slug>.html`
-- Note that GitHub Pages may take 1-2 minutes to deploy
+- Live URL: `https://jeanfbrito.github.io/posts/<slug>/` (Chirpy permalink is `/posts/:title/`; the slug is the filename without the date prefix)
+- Say that the deploy run passed and the page returned `200`. If the browser still shows a 404, tell the user to reload with Ctrl+Shift+R or open the URL in a private window: it is a cached 404 from before the deploy
 
 ## Edge cases
 
